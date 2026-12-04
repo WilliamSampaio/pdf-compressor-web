@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Compressor</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗜️</text></svg>">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <h1>PDF Compressor</h1>
+      <p class="sub">Comprima PDFs ou converta cada página em JPG. Tudo com Ghostscript.</p>
+    </header>
+
+    <div id="warning" class="warning" hidden></div>
+
+    <!-- Etapa 1: seleção do arquivo -->
+    <section id="step-pick" class="card">
+      <div class="tabs" role="tablist" aria-label="Operação">
+        <button id="tab-compress" class="tab is-active" type="button"
+                role="tab" aria-selected="true" data-mode="compress">Comprimir PDF</button>
+        <button id="tab-jpg" class="tab" type="button"
+                role="tab" aria-selected="false" data-mode="jpg">PDF → JPG</button>
+      </div>
+
+      <div id="drop" class="drop" tabindex="0" role="button"
+           aria-label="Selecionar arquivo PDF">
+        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/>
+          <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        <p class="drop-title">Arraste o PDF aqui</p>
+        <p class="drop-hint">ou clique para escolher um arquivo</p>
+        <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div id="picked" class="picked" hidden>
+        <div class="file-row">
+          <span class="badge">PDF</span>
+          <div class="file-info">
+            <strong id="file-name" class="file-name"></strong>
+            <span id="file-size" class="muted"></span>
+          </div>
+          <button id="clear" class="ghost" type="button" aria-label="Remover arquivo">✕</button>
+        </div>
+
+        <fieldset class="quality" id="opts-compress">
+          <legend>Nível de compressão</legend>
+          <label class="opt">
+            <input type="radio" name="quality" value="screen" checked>
+            <span class="opt-body">
+              <span class="opt-title">Máxima <em>(screen, 72 dpi)</em></span>
+              <span class="opt-desc">Menor arquivo possível. Ideal para leitura em tela.</span>
+            </span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="quality" value="ebook">
+            <span class="opt-body">
+              <span class="opt-title">Equilibrada <em>(ebook, 150 dpi)</em></span>
+              <span class="opt-desc">Bom corte de tamanho mantendo imagens legíveis.</span>
+            </span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="quality" value="printer">
+            <span class="opt-body">
+              <span class="opt-title">Impressão <em>(printer, 300 dpi)</em></span>
+              <span class="opt-desc">Preserva qualidade para impressão comum.</span>
+            </span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="quality" value="prepress">
+            <span class="opt-body">
+              <span class="opt-title">Gráfica <em>(prepress, 300 dpi)</em></span>
+              <span class="opt-desc">Máxima fidelidade. Redução pequena.</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <fieldset class="quality" id="opts-jpg" hidden>
+          <legend>Qualidade das imagens</legend>
+
+          <div class="range-row">
+            <label for="jpg-quality">Compressão JPEG</label>
+            <output id="jpg-quality-out" for="jpg-quality">85</output>
+          </div>
+          <input id="jpg-quality" type="range" min="1" max="100" step="1" value="85">
+          <p class="range-hint" id="jpg-quality-hint"></p>
+
+          <div class="range-row">
+            <label for="jpg-dpi">Resolução</label>
+            <output id="jpg-dpi-out" for="jpg-dpi">150 dpi</output>
+          </div>
+          <input id="jpg-dpi" type="range" min="50" max="600" step="10" value="150">
+          <p class="range-hint" id="jpg-dpi-hint"></p>
+
+          <p class="range-note">
+            Uma página vira um arquivo <code>.jpg</code>. Com duas ou mais, o
+            download é um <code>.zip</code> com todas as imagens em ordem.
+          </p>
+        </fieldset>
+
+        <button id="go" class="primary" type="button">Comprimir PDF</button>
+      </div>
+    </section>
+
+    <!-- Etapa 2: progresso -->
+    <section id="step-work" class="card center" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="work-label" class="work-label">Enviando arquivo…</p>
+      <div class="bar"><div id="bar-fill" class="bar-fill"></div></div>
+      <p id="work-pct" class="muted">0%</p>
+      <button id="cancel" class="ghost wide" type="button">Cancelar</button>
+    </section>
+
+    <!-- Etapa 3: resultado -->
+    <section id="step-done" class="card" hidden>
+      <p id="done-title" class="done-title">Pronto!</p>
+      <div class="stats">
+        <div class="stat">
+          <span class="muted" id="label-before">Antes</span>
+          <strong id="stat-before"></strong>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="stat">
+          <span class="muted" id="label-after">Depois</span>
+          <strong id="stat-after" class="good"></strong>
+        </div>
+      </div>
+      <p id="saving" class="saving"></p>
+      <button id="download" class="primary" type="button">Baixar PDF comprimido</button>
+      <button id="again" class="ghost wide" type="button">Processar outro arquivo</button>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+
+    <footer class="foot">
+      Compressão via
+      <a href="https://github.com/WilliamSampaio/pdf-compressor" target="_blank"
+         rel="noopener">WilliamSampaio/pdf-compressor</a>; conversão para JPG
+      pelo mesmo Ghostscript.
+      O arquivo é processado no servidor local e apagado em seguida.
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+services:
+  pdf-compressor:
+    build: .
+    image: pdf-compressor:latest
+    container_name: pdf-compressor
+    restart: unless-stopped
+    ports:
+      # Troque para "8000:8000" para expor na rede local.
+      - "127.0.0.1:${PDF_PORT:-8000}:8000"
+    environment:
+      # Tamanho maximo aceito no upload (MB).
+      PDF_MAX_MB: ${PDF_MAX_MB:-1024}
+      # Tempo limite do Ghostscript por arquivo (segundos).
+      PDF_GS_TIMEOUT: ${PDF_GS_TIMEOUT:-900}
+      # Maximo de paginas por conversao em JPG (0 = sem limite).
+      PDF_MAX_PAGES: ${PDF_MAX_PAGES:-0}
+    volumes:
+      # PDFs grandes sao gravados em /tmp durante o processamento; um volume
+      # evita inflar a camada de escrita do container.
+      - pdf-work:/tmp
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - |
+          import urllib.request as u, json, sys
+          h = json.load(u.urlopen('http://127.0.0.1:8000/api/health', timeout=4))
+          sys.exit(0 if h.get('ghostscript') else 1)
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  pdf-work:
