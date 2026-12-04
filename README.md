@@ -111,6 +111,12 @@ Aumente o limite com a variável `PDF_MAX_MB` (veja abaixo).
 Centenas de páginas a 600 dpi geram arquivos enormes. Use uma resolução menor ou aumente o tempo
 limite com `PDF_GS_TIMEOUT`.
 
+**Como atualizar para a versão mais nova?**
+No **Windows (instalador)**: feche a janela do app, baixe o instalador mais recente em
+[toolbox-windows › Releases](https://github.com/WilliamSampaio/toolbox-windows/releases/latest)
+e instale por cima. No Docker: `git pull && docker compose up -d --build`. No Python: `git pull`
+e reinicie o `server.py`.
+
 **Atualizei o projeto, mas a página continua igual.**
 Recarregue a página ignorando o cache: **Ctrl+Shift+R** (ou **Cmd+Shift+R** no Mac).
 
