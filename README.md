@@ -170,3 +170,9 @@ usa um diretório temporário próprio, apagado ao final. No Docker o processo r
 sem privilégios (`app`, uid 10001).
 
 </details>
+
+---
+
+## 📄 Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
